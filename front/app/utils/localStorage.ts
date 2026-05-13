@@ -23,30 +23,18 @@ export const saveSettings = (settings: TranslationSettings): void => {
 
 export const loadFinishedImages = (): FinishedImage[] => {
   try {
-    const stored = localStorage.getItem(FINISHED_IMAGES_KEY);
-    return stored ? JSON.parse(stored) : [];
+    // Clear previously saved corrupted data (Blob cannot be serialized to JSON)
+    localStorage.removeItem(FINISHED_IMAGES_KEY);
   } catch (error) {
-    console.warn('Failed to load finished images from localStorage:', error);
-    return [];
+    // Ignore
   }
+  return [];
 };
 
 export const saveFinishedImages = (images: FinishedImage[]): void => {
-  try {
-    // Keep only the last 50 images to prevent localStorage from getting too large
-    const limitedImages = images.slice(-50);
-    localStorage.setItem(FINISHED_IMAGES_KEY, JSON.stringify(limitedImages));
-  } catch (error) {
-    console.warn('Failed to save finished images to localStorage:', error);
-  }
+  // Do not save images to localStorage to prevent QuotaExceededError and Blob serialization issues
 };
 
 export const addFinishedImage = (image: FinishedImage): void => {
-  try {
-    const existing = loadFinishedImages();
-    const updated = [image, ...existing]; // Add new image at the top
-    saveFinishedImages(updated);
-  } catch (error) {
-    console.warn('Failed to add finished image to localStorage:', error);
-  }
+  // Do nothing
 }; 
