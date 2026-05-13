@@ -11,25 +11,38 @@ class ExecutorInstance(BaseModel):
     ip: str
     port: int
     busy: bool = False
+    nonce: str | None = None
 
     def free_executor(self):
         self.busy = False
 
     async def sent(self, image: Image, config: Config):
-        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate", image, config)
+        headers = {}
+        if self.nonce:
+            headers['X-Nonce'] = self.nonce
+        return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate", image, config, headers=headers)
 
     async def sent_stream(self, image: Image, config: Config, sender: NotifyType):
-        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate", image, config, sender)
+        headers = {}
+        if self.nonce:
+            headers['X-Nonce'] = self.nonce
+        await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate", image, config, sender, headers=headers)
 
     async def sent_batch(self, images: List[Image.Image], config: Config, batch_size: int):
         """发送批量翻译请求"""
+        headers = {}
+        if self.nonce:
+            headers['X-Nonce'] = self.nonce
         return await fetch_data("http://"+self.ip+":"+str(self.port)+"/simple_execute/translate_batch", 
-                               {"images": images, "config": config, "batch_size": batch_size})
+                               {"images": images, "config": config, "batch_size": batch_size}, headers=headers)
 
     async def sent_batch_stream(self, images: List[Image.Image], config: Config, batch_size: int, sender: NotifyType):
         """发送批量翻译流式请求"""
+        headers = {}
+        if self.nonce:
+            headers['X-Nonce'] = self.nonce
         await fetch_data_stream("http://"+self.ip+":"+str(self.port)+"/execute/translate_batch",
-                               {"images": images, "config": config, "batch_size": batch_size}, config, sender)
+                               {"images": images, "config": config, "batch_size": batch_size}, config, sender, headers=headers)
 
 class Executors:
     def __init__(self):
